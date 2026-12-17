@@ -1,6 +1,6 @@
 /**
  * Worker の環境変数・シークレット。
- * 本番は `wrangler secret put`、ローカルは `.dev.vars` で設定する。
+ * 宣言は cloudflare.config.ts。本番は `cf deploy --secrets-file`、ローカルは `.dev.vars` で設定する。
  */
 export interface Env {
   /** Discord アプリケーション ID */

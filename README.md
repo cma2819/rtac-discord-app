@@ -52,20 +52,24 @@ npm install
 
 ### 1. デプロイ
 
+デプロイには Cloudflare の [`cf` CLI](https://github.com/cloudflare/cf) を使います（devDependencies に入っているので `npx cf` で動きます）。設定は `cloudflare.config.ts` にあります。
+
 ```sh
-npx wrangler login
-npm run deploy
+npx cf auth login
 ```
 
-デプロイ後、シークレットを設定します。
+本番用のシークレットを `.dev.vars.production` に書いて（`.dev.vars.example` と同じ形式。git には入りません）、デプロイと一緒にアップロードします。
 
 ```sh
-npx wrangler secret put DISCORD_APPLICATION_ID
-npx wrangler secret put DISCORD_PUBLIC_KEY
-npx wrangler secret put DISCORD_TOKEN
-npx wrangler secret put DISCORD_NOTIFICATION_CHANNEL_ID
-npx wrangler secret put GOOGLE_CALENDAR_ID
-npx wrangler secret put GOOGLE_SERVICE_ACCOUNT_KEY < service-account.json
+cp .dev.vars.example .dev.vars.production   # 本番の値を埋める
+npm run deploy -- --secrets-file .dev.vars.production
+```
+
+`cloudflare.config.ts` で宣言しているキーだけがアップロードされます。2 回目以降、シークレットを変えないときは `npm run deploy` だけで構いません。
+1 つだけ変えるときは `cf workers secrets update` も使えます。
+
+```sh
+npx cf workers secrets update DISCORD_TOKEN --worker rtac-discord-app --text "<値>"
 ```
 
 ### 2. Interactions Endpoint URL を設定
@@ -95,11 +99,12 @@ Discord から届くようにするには、`cloudflared tunnel --url http://loc
 
 ## スクリプト
 
-| コマンド            | 内容                          |
-| ------------------- | ----------------------------- |
-| `npm run dev`       | `wrangler dev` でローカル実行 |
-| `npm run deploy`    | Cloudflare Workers にデプロイ |
-| `npm run register`  | スラッシュコマンドを登録      |
-| `npm test`          | テスト（vitest）              |
-| `npm run typecheck` | 型チェック                    |
-| `npm run lint`      | ESLint                        |
+| コマンド            | 内容                                         |
+| ------------------- | -------------------------------------------- |
+| `npm run dev`       | `cf dev` でローカル実行                      |
+| `npm run build`     | `cf build` でビルド                          |
+| `npm run deploy`    | `cf deploy` で Cloudflare Workers にデプロイ |
+| `npm run register`  | スラッシュコマンドを登録                     |
+| `npm test`          | テスト（vitest）                             |
+| `npm run typecheck` | 型チェック                                   |
+| `npm run lint`      | ESLint                                       |
